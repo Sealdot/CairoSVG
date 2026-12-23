@@ -81,11 +81,14 @@ def rect(surface, node):
     rx = node.get('rx')
     ry = node.get('ry')
     if rx and ry is None:
-        ry = rx
+        # A missing ``ry`` takes the resolved ``rx`` value, so a percentage
+        # is resolved against the width, not the height.
+        rx = ry = size(surface, rx, 'x')
     elif ry and rx is None:
-        rx = ry
-    rx = size(surface, rx, 'x')
-    ry = size(surface, ry, 'y')
+        ry = rx = size(surface, ry, 'y')
+    else:
+        rx = size(surface, rx, 'x')
+        ry = size(surface, ry, 'y')
 
     if rx == 0 or ry == 0:
         surface.context.rectangle(x, y, width, height)

@@ -191,3 +191,16 @@ def test_script(tmp_path):
     # Explicit -f wins
     assert not test_main([svg_filename, '-o', str(temp_3), '-f', 'pdf'])
     assert read_file(str(temp_3))[:100] == expected_pdf
+
+
+def test_rect_implicit_corner_radius():
+    """A missing ``rx`` or ``ry`` takes the other radius's resolved value."""
+    svg = b'''\
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60">
+  <rect x="10" y="10" width="60" height="30" {} fill="green"/>
+</svg>
+'''
+    assert svg2png(svg.replace(b'{}', b'rx="20%"')) == svg2png(
+        svg.replace(b'{}', b'rx="20" ry="20"'))
+    assert svg2png(svg.replace(b'{}', b'ry="30%"')) == svg2png(
+        svg.replace(b'{}', b'rx="18" ry="18"'))
